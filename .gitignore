@@ -1,0 +1,16 @@
+__pycache__/
+*.py[oc]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.egg-info/
+
+# Jeux externes : licence non explicite, non redistribués. Les reconstruire avec `python -m src.data.fetch`.
+data/external/
+data/processed/external_test.csv
+
+# Non versionnés (racine uniquement : src/data/ reste suivi)
+/data/
+/docs/
+/presentation/
