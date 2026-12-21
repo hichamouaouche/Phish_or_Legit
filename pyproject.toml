@@ -5,7 +5,6 @@ description = "Détection du smishing : régression logistique, MLP, SimpleRNN e
 readme = "README.md"
 authors = [
     { name = "Hicham Ouaouche" },
-    { name = "Badr Eddine Toubani" },
 ]
 requires-python = ">=3.14"
 dependencies = [

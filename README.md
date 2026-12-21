@@ -22,7 +22,7 @@ Projet du Master SDIA, module Traitement Automatique du Langage Naturel, ENSET M
 12. [Tests automatiques](#12-tests-automatiques)
 13. [Reproductibilité](#13-reproductibilité)
 14. [Structure du dépôt](#14-structure-du-dépôt)
-15. [Auteurs](#15-auteurs)
+15. [Auteur](#15-auteur)
 
 ## 1. Question étudiée
 
@@ -226,8 +226,9 @@ Les configurations retenues diffèrent entre les deux réseaux (embedding, taill
 | F1, test interne | 0,874 | 0,906 |
 | AP, test interne | 0,930 | 0,939 |
 | AP, test externe | 0,524 | 0,520 |
+| F1, test externe | 0,506 ± 0,058 | 0,555 ± 0,067 |
 
-À configuration égale, le LSTM garde un léger avantage en distribution, mais aucun hors distribution.
+À configuration égale, le LSTM garde un léger avantage en distribution. Hors distribution, il n'a aucun avantage en AP ; en F1, l'écart (0,555 contre 0,506) reste de l'ordre de la variabilité entre graines.
 
 ### 7.5 Sensibilité au découpage (5 autres partitions, graine 0)
 
@@ -328,7 +329,7 @@ L'application s'ouvre sur `http://localhost:8501`. Elle charge les modèles de `
 | Test externe & robustesse | généralisation, sonde spam, cas synthétiques |
 | Limites | limites et éthique |
 | Méthode | architectures et configurations |
-| Projet | contexte et auteurs |
+| Projet | contexte et auteur |
 
 Déploiement sur Streamlit Community Cloud : fichier principal `app/streamlit_app.py`, dépendances dans `requirements.txt`.
 
@@ -385,7 +386,7 @@ Message légitime contenant des termes sensibles, correctement classé par les q
 ![Code de vérification](assets/screenshots/06_code_verification.jpg)
 
 ### Scénario 7 : alerte bancaire légitime
-Fausse alerte de trois modèles sur un style absent du corpus d'entraînement.
+Fausse alerte de trois modèles sur un style peu représenté dans le corpus d'entraînement.
 
 ![Alerte bancaire légitime](assets/screenshots/07_alerte_banque_legitime.jpg)
 
@@ -442,7 +443,7 @@ uv run python -m src.training.learning_curves
 uv run python -m src.evaluation.evaluate_all # métriques, tests statistiques, figures
 ```
 
-Les deux dernières étapes d'entraînement et d'évaluation écrasent `artifacts/` et `reports/`. Les résultats publiés ont été produits sur Apple M1 Pro (CPU) ; un autre matériel ou une autre version de PyTorch peut changer les dernières décimales.
+`training.final` écrase `artifacts/` ; `eda`, `search`, `final`, `learning_curves` et `evaluate_all` réécrivent des fichiers de `reports/`. Les résultats publiés ont été produits sur Apple M1 Pro (CPU) ; un autre matériel ou une autre version de PyTorch peut changer les dernières décimales.
 
 ## 14. Structure du dépôt
 
@@ -457,6 +458,6 @@ tests/        tests pytest
 assets/       captures d'écran de l'application
 ```
 
-## 15. Auteurs
+## 15. Auteur
 
-Hicham Ouaouche · Badr Eddine Toubani
+Hicham Ouaouche

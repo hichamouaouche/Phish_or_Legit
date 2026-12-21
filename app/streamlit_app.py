@@ -260,7 +260,7 @@ améliorent-ils la détection du smishing par rapport à une régression logisti
 - En distribution, la régression logistique fait aussi bien que les réseaux (F1 0,951 contre 0,886 à 0,920), sans différence significative.
 - Hors distribution, le MLP classe mieux que la LR (AP externe 0,60 contre 0,50), mais tous les modèles s'effondrent : c'est la donnée, pas l'architecture, qui limite la détection.
 
-**Auteurs** : Hicham Ouaouche · Badr Eddine Toubani
+**Auteur** : Hicham Ouaouche
 
 **Documentation** : le fichier `README.md` du dépôt décrit les données, le protocole, les modèles et les résultats.
 """)
