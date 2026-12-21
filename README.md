@@ -18,10 +18,11 @@ Projet du Master SDIA, module Traitement Automatique du Langage Naturel, ENSET M
 8. [Conclusions](#8-conclusions)
 9. [Limites et éthique](#9-limites-et-éthique)
 10. [Installation et utilisation](#10-installation-et-utilisation)
-11. [Tests automatiques](#11-tests-automatiques)
-12. [Reproductibilité](#12-reproductibilité)
-13. [Structure du dépôt](#13-structure-du-dépôt)
-14. [Auteurs](#14-auteurs)
+11. [Scénarios de test de l'application](#11-scénarios-de-test-de-lapplication)
+12. [Tests automatiques](#12-tests-automatiques)
+13. [Reproductibilité](#13-reproductibilité)
+14. [Structure du dépôt](#14-structure-du-dépôt)
+15. [Auteurs](#15-auteurs)
 
 ## 1. Question étudiée
 
@@ -72,7 +73,7 @@ Le **smishing** est un SMS non sollicité qui cherche, par tromperie, à obtenir
 | Sonde spam externe | ExAIS_SMS, partie spam | 1 251 | non précisée |
 | Robustesse (jamais pour décider) | 40 cas écrits à la main et 1 548 messages générés du laboratoire | 1 588 | code du projet |
 
-**Les données ne sont pas incluses dans ce dépôt** (voir [Reproductibilité](#12-reproductibilité)). Le téléchargement officiel Mendeley passant par une vérification de navigateur, `src/data/fetch.py` récupère une copie du fichier dans le dépôt de recherche [SMISH_DT](https://github.com/MarazMia/SMISH_DT), à un commit fixé, avec contrôle de l'empreinte SHA-256.
+**Les données ne sont pas incluses dans ce dépôt** (voir [Reproductibilité](#13-reproductibilité)). Le téléchargement officiel Mendeley passant par une vérification de navigateur, `src/data/fetch.py` récupère une copie du fichier dans le dépôt de recherche [SMISH_DT](https://github.com/MarazMia/SMISH_DT), à un commit fixé, avec contrôle de l'empreinte SHA-256.
 
 ### 3.3 Nettoyage
 
@@ -341,7 +342,67 @@ model = load_model("logreg", ARTIFACTS)   # logreg, mlp, simplernn ou lstm
 print(model.predict_proba(["Your parcel is on hold, confirm at parcel-help.info"]))
 ```
 
-## 11. Tests automatiques
+## 11. Scénarios de test de l'application
+
+Captures réalisées avec l'application lancée en local. Les messages sont les exemples intégrés à l'application : ils illustrent le comportement des modèles et ne constituent pas une mesure de performance.
+
+| N° | Scénario | Attendu | LR | MLP | SimpleRNN | LSTM |
+|---:|---|---|---|---|---|---|
+| 1 | Arnaque au lot | phishing | 0,895 ✅ | 1,000 ✅ | 0,985 ✅ | 1,000 ✅ |
+| 2 | Colis bloqué, seuil de validation | phishing | 0,207 ✅ | 0,987 ✅ | 0,739 ✅ | 0,566 ❌ |
+| 3 | Colis bloqué, seuil 0,5 | phishing | 0,207 ❌ | 0,987 ✅ | 0,739 ✅ | 0,566 ✅ |
+| 4 | Compte bancaire | phishing | 0,230 ✅ | 0,987 ✅ | 0,869 ✅ | 0,361 ❌ |
+| 5 | Message amical | légitime | 0,046 ✅ | 0,000 ✅ | 0,001 ✅ | 0,000 ✅ |
+| 6 | Code de vérification | légitime | 0,138 ✅ | 0,031 ✅ | 0,000 ✅ | 0,000 ✅ |
+| 7 | Alerte bancaire (Nigeria) | légitime | 0,203 ❌ | 0,977 ❌ | 0,996 ❌ | 0,006 ✅ |
+
+*Chaque case donne le score du modèle et indique si sa décision est correcte.*
+
+### Scénario 1 : arnaque au lot
+Proche du style du corpus d'entraînement : les quatre modèles sont d'accord.
+
+![Arnaque au lot](assets/screenshots/01_arnaque_lot.jpg)
+
+### Scénarios 2 et 3 : colis bloqué, effet du seuil
+Les scores ne changent pas, seule la règle de décision change. Au seuil 0,5, la régression logistique manque le message et le LSTM le détecte.
+
+![Colis bloqué au seuil de validation](assets/screenshots/02_colis_seuil_validation.jpg)
+
+![Colis bloqué au seuil 0,5](assets/screenshots/03_colis_seuil_05.jpg)
+
+### Scénario 4 : compte bancaire
+Smishing moderne à lien : le LSTM reste sous son seuil élevé (0,918).
+
+![Compte bancaire](assets/screenshots/04_compte_bancaire.jpg)
+
+### Scénario 5 : message amical
+
+![Message amical](assets/screenshots/05_message_amical.jpg)
+
+### Scénario 6 : code de vérification
+Message légitime contenant des termes sensibles, correctement classé par les quatre modèles.
+
+![Code de vérification](assets/screenshots/06_code_verification.jpg)
+
+### Scénario 7 : alerte bancaire légitime
+Fausse alerte de trois modèles sur un style absent du corpus d'entraînement.
+
+![Alerte bancaire légitime](assets/screenshots/07_alerte_banque_legitime.jpg)
+
+### Explication d'une décision
+Contribution de chaque n-gramme au score de la régression logistique (scénario 1).
+
+![Explication de la régression logistique](assets/screenshots/08_explication_logreg.jpg)
+
+### Onglets de résultats et de limites
+
+![Résultats comparatifs](assets/screenshots/09_resultats_comparatifs.jpg)
+
+![Test externe](assets/screenshots/10_test_externe.jpg)
+
+![Limites](assets/screenshots/11_limites.jpg)
+
+## 12. Tests automatiques
 
 ```bash
 uv run pytest -q
@@ -354,7 +415,7 @@ La suite compte 35 tests : intégrité des données et absence de fuite, dimensi
 | Clone du dépôt, sans données | 22 réussis, 13 ignorés |
 | Corpus présent, test externe non construit | 33 réussis, 2 ignorés |
 
-## 12. Reproductibilité
+## 13. Reproductibilité
 
 **Depuis un clone**, l'application, les modèles sauvegardés, les métriques (`reports/`) et les tests indépendants des données fonctionnent.
 
@@ -383,7 +444,7 @@ uv run python -m src.evaluation.evaluate_all # métriques, tests statistiques, f
 
 Les deux dernières étapes d'entraînement et d'évaluation écrasent `artifacts/` et `reports/`. Les résultats publiés ont été produits sur Apple M1 Pro (CPU) ; un autre matériel ou une autre version de PyTorch peut changer les dernières décimales.
 
-## 13. Structure du dépôt
+## 14. Structure du dépôt
 
 ```text
 app/          application Streamlit
@@ -393,8 +454,9 @@ notebooks/    analyse exploratoire et comparaison des modèles
 reports/      figures et métriques (CSV, JSON)
 src/          data, preprocessing, models, training, evaluation
 tests/        tests pytest
+assets/       captures d'écran de l'application
 ```
 
-## 14. Auteurs
+## 15. Auteurs
 
 Hicham Ouaouche · Badr Eddine Toubani
